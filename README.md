@@ -12,6 +12,7 @@ docker compose run --rm --no-deps app composer install
 docker compose run --rm --no-deps app php artisan key:generate
 docker compose run --rm --no-deps vite npm ci
 docker compose up -d
+docker compose exec db createdb -U binnitaxi binnitaxi_test
 ```
 
 Abre http://localhost:8000. Vite estará disponible en el puerto 5173. PostgreSQL solo es accesible desde la red de Docker y guarda sus datos en un volumen persistente.
@@ -25,3 +26,19 @@ Para detener los servicios usa `docker compose down`. Para volver a iniciarlos u
 Para compilar los recursos: `docker compose run --rm --no-deps vite npm run build`.
 
 Las versiones de PHP, Composer, Node y PostgreSQL están indicadas en `Dockerfile` y `compose.yaml`; Laravel, Vite y su complemento están fijados en los archivos de dependencias. Los archivos de bloqueo de Composer y npm fijan las dependencias transitivas.
+
+## Pruebas
+
+Desde la carpeta del código que deseas probar:
+
+```sh
+docker run --rm --network binnitaxi_default -v "$PWD":/var/www/html -w /var/www/html -u "$(id -u):$(id -g)" -e HOME=/tmp binnitaxi-app php artisan test
+```
+
+- Los contenedores deben estar encendidos (`docker compose up -d`) y la base `binnitaxi_test` creada.
+- La imagen `binnitaxi-app` debe existir; si cambia el Dockerfile, ejecuta `docker compose build app`.
+- La red `binnitaxi_default` toma su nombre de la carpeta del proyecto principal.
+
+Dos corridas simultáneas comparten `binnitaxi_test` y pueden pisarse.
+
+En la carpeta principal también puedes usar `docker compose exec app php artisan test`.

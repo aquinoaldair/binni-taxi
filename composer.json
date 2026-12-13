@@ -6,6 +6,11 @@
         "php": "^8.2",
         "laravel/framework": "12.55.1"
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
     "scripts": {
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
@@ -15,8 +20,17 @@
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "require-dev": {
+        "mockery/mockery": "1.6.15",
+        "nunomaduro/collision": "8.9.6",
+        "pestphp/pest": "4.7.8",
+        "pestphp/pest-plugin-laravel": "4.1.0"
+    }
 }
