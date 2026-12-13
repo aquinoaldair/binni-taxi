@@ -4,7 +4,13 @@
     "description": "Base de BinniTaxi.",
     "require": {
         "php": "^8.2",
+        "inertiajs/inertia-laravel": "2.0.28",
         "laravel/framework": "12.55.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
     },
     "autoload-dev": {
         "psr-4": {
