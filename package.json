@@ -1,4 +1,5 @@
 {
+    "name": "binnitaxi",
     "private": true,
     "type": "module",
     "scripts": {
