@@ -43,6 +43,18 @@ Dos corridas simultáneas comparten `binnitaxi_test` y pueden pisarse.
 
 En la carpeta principal también puedes usar `docker compose exec app php artisan test`.
 
+## Pruebas del front
+
+Prueban la lógica de JavaScript y de los componentes de Vue por separado, sin servidor ni navegador, con [Vitest](https://vitest.dev) y [Testing Library](https://testing-library.com/docs/vue-testing-library/intro). Viven en `tests/js/` y tardan menos de un segundo:
+
+```sh
+npm test
+```
+
+- Buscan los elementos como lo haría una persona (`getByRole('button', { name: 'Crear' })`), no por clases de CSS ni por el código interno del componente.
+- Inertia se reemplaza por una página falsa: ver `tests/js/DashboardLayout.test.js`.
+- Mientras programas, `npx vitest` las vuelve a correr cada vez que guardas un archivo.
+
 ## Pruebas de navegador (e2e)
 
 Comprueban lo que ve y hace una persona en la página, con un navegador real (Chromium) y [Playwright](https://playwright.dev). Viven en `tests/e2e/` y se escriben en JavaScript. Desde la carpeta del código que deseas probar:
