@@ -4,25 +4,29 @@
 # Rama contra la que se crean las ramas de cada task y los PRs.
 base_branch: main
 
-# Comandos del proyecto. Detectado: Laravel 12 + Vite (npm) + pruebas en Docker (app → db)
+# Comandos del proyecto. Detectado: Laravel 12 + Vue + Vite (npm) + pruebas en Docker (app → db) + pruebas de navegador (Playwright)
 #   setup: prepara la mesa de trabajo de cada task (la mesa solo trae lo que está en git:
 #          dependencias, .env y demás hay que instalarlos o copiarlos). Corre al abrir el task
 #          y otra vez cuando cambian los archivos de dependencias. $NEXA_REPO_ROOT es tu carpeta.
 #          El .env de la mesa se arma desde .env.example: tu .env real no llega a donde trabaja la IA.
 #   build, lint, test: lo que `nexa task check` corre para verificar el trabajo.
+#   e2e:  pruebas de navegador (Playwright, Cypress…): abren la app en un navegador real. Con ellas,
+#         lo que se ve o se hace en la página es un criterio del plano y no una revisión manual.
+#         Deben levantar la app con el código de la carpeta donde se corren (la mesa del task).
 commands:
   setup: "composer install && npm ci && cp .env.example .env && php artisan key:generate"
   build: "npm run build"
   # lint: ""   # no detectado
-  test: "docker run --rm --network binnitaxi_default -v \"$PWD\":/var/www/html -w /var/www/html -u \"$(id -u):$(id -g)\" -e HOME=/tmp binnitaxi-app php artisan test"
+  test: "docker run --rm --network binnitaxi_default -v \"$PWD\":/var/www/html -w /var/www/html -u \"$(id -u):$(id -g)\" -e HOME=/tmp binnitaxi-app php artisan test && npm test"
+  e2e: "npm run e2e"
 
 # (Opcional) Límites. coder_minutes: hasta cuánto puede trabajar el coder en un intento antes
 # de que nexa lo corte (por defecto 15). Súbelo si el proyecto tarda en instalar o compilar.
 # limits:
 #   coder_minutes: 15
 
-# (Opcional) Sobrescribe qué agente/modelo usa cada rol SOLO en este proyecto.
+# (Opcional) Sobrescribe qué agente, modelo y esfuerzo usa cada rol SOLO en este proyecto.
 # Cada rol se reemplaza completo. Agentes definidos en ~/.config/nexa/config.yml
 # roles:
-#   coder: { agent: codex }
-#   reviewer: { agent: claude, model: opus }
+#   coder: { agent: codex, effort: high }
+#   reviewer: { agent: claude, model: opus, effort: xhigh }
