@@ -42,3 +42,21 @@ docker run --rm --network binnitaxi_default -v "$PWD":/var/www/html -w /var/www/
 Dos corridas simultáneas comparten `binnitaxi_test` y pueden pisarse.
 
 En la carpeta principal también puedes usar `docker compose exec app php artisan test`.
+
+## Pruebas de navegador (e2e)
+
+Comprueban lo que ve y hace una persona en la página, con un navegador real (Chromium) y [Playwright](https://playwright.dev). Viven en `tests/e2e/` y se escriben en JavaScript. Desde la carpeta del código que deseas probar:
+
+```sh
+npm run e2e
+```
+
+- Compila los estilos y el JavaScript, levanta la app **con el código de esa carpeta** en un contenedor propio y corre las pruebas en la imagen oficial de Playwright. Al terminar borra el contenedor.
+- Usa su propia base, `binnitaxi_e2e`, que crea si no existe y limpia en cada corrida cuando haya migraciones. Nunca toca `binnitaxi` ni `binnitaxi_test`.
+- Cada prueba corre en escritorio y en celular (proyectos `escritorio` y `movil`).
+- Los contenedores deben estar encendidos (`docker compose up -d`). La primera vez descarga la imagen de Playwright (unos 2 GB).
+- Para correr solo una parte: `npm run e2e -- tests/e2e/dashboard.spec.js --project movil`.
+- Si una prueba falla, deja una captura y una traza en `test-results/`. El reporte completo queda en `playwright-report/`: ábrelo con `npx playwright show-report`.
+- Para grabar una prueba haciendo clics tú mismo: `npx playwright codegen http://localhost:8002/dashboard` (necesita el navegador en tu máquina: `npx playwright install chromium`).
+
+La versión de la imagen de Playwright sale de la instalada en `node_modules`, así que siempre coinciden.

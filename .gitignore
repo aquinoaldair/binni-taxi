@@ -12,3 +12,6 @@
 !.gitignore
 # borradores de nexa
 .nexa/
+/test-results
+/playwright-report
+/blob-report
