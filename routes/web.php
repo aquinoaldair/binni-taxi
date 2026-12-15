@@ -10,3 +10,5 @@ Route::get('/inertia', fn () => Inertia::render('InertiaPrueba', [
 ]));
 
 Route::inertia('/dashboard', 'Dashboard/Inicio')->name('dashboard');
+
+Route::inertia('/municipios', 'Dashboard/Municipios')->name('municipios');

@@ -42,6 +42,23 @@ describe('DashboardLayout', () => {
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Inicio');
     });
 
+    it('#9 CA-5: con la URL /municipios la barra superior dice Municipios', () => {
+        mostrar('/municipios');
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Municipios');
+    });
+
+    it('#9 CA-7: en /municipios el único enlace activo es Municipios', () => {
+        mostrar('/municipios');
+        expect(screen.getByRole('link', { name: 'Municipios' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('link', { name: 'Inicio' })).not.toHaveAttribute('aria-current');
+    });
+
+    it('#9 CA-8: en /dashboard el único enlace activo es Inicio', () => {
+        mostrar('/dashboard');
+        expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('link', { name: 'Municipios' })).not.toHaveAttribute('aria-current');
+    });
+
     it('muestra el contenido de la página dentro del layout', () => {
         mostrar();
         expect(screen.getByRole('main')).toHaveTextContent('contenido');
