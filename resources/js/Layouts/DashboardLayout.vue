@@ -4,6 +4,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 
 const enlaces = [
     { nombre: 'Inicio', href: '/dashboard' },
+    { nombre: 'Municipios', href: '/municipios' },
 ];
 
 const page = usePage();
@@ -41,6 +42,7 @@ watch(rutaActual, () => {
                     v-for="enlace in enlaces"
                     :key="enlace.href"
                     :href="enlace.href"
+                    :aria-current="esActivo(enlace.href) ? 'page' : undefined"
                     :class="esActivo(enlace.href)
                         ? 'bg-yellow-400/10 text-yellow-400'
                         : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'"
