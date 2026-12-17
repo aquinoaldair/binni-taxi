@@ -4,7 +4,21 @@
 # Rama contra la que se crean las ramas de cada task y los PRs.
 base_branch: main
 
-# Comandos del proyecto. Detectado: Laravel 12 + Vue + Vite (npm) + pruebas en Docker (app → db) + pruebas de navegador (Playwright)
+# Dónde viven los issues y los PRs (MRs en GitLab): github o gitlab (gitlab.com o uno propio).
+# Detectado: por el remoto origin (github.com).
+forge: github
+
+# Los comandos con {docker} corren en un contenedor desechable con la imagen de tu servicio
+# "app" de Docker Compose: el mismo PHP y las mismas extensiones que producción, no los
+# de tu máquina. nexa cambia {docker} por el `docker run` completo: con tu usuario, la mesa del task
+# montada y la caché de composer. Sin el entrypoint de la imagen (suele preparar el servidor):
+# pon `entrypoint: true` si tu imagen lo necesita para correr comandos.
+docker:
+  image: "binnitaxi-app"
+  workdir: "/var/www/html"
+  network: "binnitaxi_default"   # las pruebas hablan con db
+
+# Comandos del proyecto. Detectado: Laravel 12 + Vue + Vite (npm) + PHP en Docker (app → db) + pruebas de navegador (Playwright)
 #   setup: prepara la mesa de trabajo de cada task (la mesa solo trae lo que está en git:
 #          dependencias, .env y demás hay que instalarlos o copiarlos). Corre al abrir el task
 #          y otra vez cuando cambian los archivos de dependencias. $NEXA_REPO_ROOT es tu carpeta.
@@ -14,10 +28,10 @@ base_branch: main
 #         lo que se ve o se hace en la página es un criterio del plano y no una revisión manual.
 #         Deben levantar la app con el código de la carpeta donde se corren (la mesa del task).
 commands:
-  setup: "composer install && npm ci && cp .env.example .env && php artisan key:generate"
+  setup: "{docker} composer install && npm ci && cp .env.example .env && {docker} php artisan key:generate"
   build: "npm run build"
-  lint: "docker run --rm -v \"$PWD\":/var/www/html -w /var/www/html -u \"$(id -u):$(id -g)\" -e HOME=/tmp binnitaxi-app vendor/bin/pint --test"
-  test: "docker run --rm --network binnitaxi_default -v \"$PWD\":/var/www/html -w /var/www/html -u \"$(id -u):$(id -g)\" -e HOME=/tmp binnitaxi-app php artisan test && npm test"
+  lint: "{docker} vendor/bin/pint --test"
+  test: "{docker} php artisan test -d memory_limit=-1 && npm test"
   e2e: "npm run e2e"
 
 # (Opcional) Límites. coder_minutes: hasta cuánto puede trabajar el coder en un intento antes
