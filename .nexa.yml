@@ -16,7 +16,10 @@ forge: github
 docker:
   image: "binnitaxi-app"
   workdir: "/var/www/html"
-  network: "binnitaxi_default"   # las pruebas hablan con db
+  # Las pruebas hablan con estos servicios. Cada task usa su propia copia: vacía, en una red solo
+  # suya, sin tocar tu base de desarrollo. Así dos tasks pueden probar al mismo tiempo.
+  services: ["db"]
+  databases: ["binnitaxi_test"]   # nexa las crea en cada copia
 
 # Comandos del proyecto. Detectado: Laravel 12 + Vue + Vite (npm) + PHP en Docker (app → db) + pruebas de navegador (Playwright)
 #   setup: prepara la mesa de trabajo de cada task (la mesa solo trae lo que está en git:

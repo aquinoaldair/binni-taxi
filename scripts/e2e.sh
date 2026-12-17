@@ -8,10 +8,11 @@
 #      tu carpeta principal), en un contenedor propio, contra la base binnitaxi_e2e.
 #   3. Corre Playwright en su imagen oficial (trae Chromium) contra esa app.
 #   4. Borra el contenedor de la app al terminar, pase lo que pase.
-# Requiere los contenedores encendidos (docker compose up -d): usa su red y su base.
+# Usa la red y la base de tus contenedores (docker compose up -d). Desde nexa, la copia de la
+# base de cada task: su red llega en $NEXA_DOCKER_NETWORK.
 set -eu
 
-RED=binnitaxi_default
+RED="${NEXA_DOCKER_NETWORK:-binnitaxi_default}"
 NOMBRE="binnitaxi-e2e-$$"
 VERSION=$(node -p "require('@playwright/test/package.json').version")
 
