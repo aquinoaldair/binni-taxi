@@ -34,6 +34,7 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require-dev": {
+        "laravel/pint": "1.33.0",
         "mockery/mockery": "1.6.15",
         "nunomaduro/collision": "8.9.6",
         "pestphp/pest": "4.7.8",

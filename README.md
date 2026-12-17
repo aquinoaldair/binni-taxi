@@ -27,6 +27,20 @@ Para compilar los recursos: `docker compose run --rm --no-deps vite npm run buil
 
 Las versiones de PHP, Composer, Node y PostgreSQL están indicadas en `Dockerfile` y `compose.yaml`; Laravel, Vite y su complemento están fijados en los archivos de dependencias. Los archivos de bloqueo de Composer y npm fijan las dependencias transitivas.
 
+## Estilo de código
+
+El PHP sigue el estilo de Laravel con [Pint](https://laravel.com/docs/pint), con sus reglas por defecto. Desde la carpeta del código, para formatear el PHP:
+
+```sh
+docker run --rm -v "$PWD":/var/www/html -w /var/www/html -u "$(id -u):$(id -g)" -e HOME=/tmp binnitaxi-app vendor/bin/pint
+```
+
+Para solo revisarlo sin modificar nada (es el mismo que corre nexa en `lint`; termina con error y nombra los archivos que no cumplen):
+
+```sh
+docker run --rm -v "$PWD":/var/www/html -w /var/www/html -u "$(id -u):$(id -g)" -e HOME=/tmp binnitaxi-app vendor/bin/pint --test
+```
+
 ## Pruebas
 
 Desde la carpeta del código que deseas probar:

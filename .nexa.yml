@@ -16,7 +16,7 @@ base_branch: main
 commands:
   setup: "composer install && npm ci && cp .env.example .env && php artisan key:generate"
   build: "npm run build"
-  # lint: ""   # no detectado
+  lint: "docker run --rm -v \"$PWD\":/var/www/html -w /var/www/html -u \"$(id -u):$(id -g)\" -e HOME=/tmp binnitaxi-app vendor/bin/pint --test"
   test: "docker run --rm --network binnitaxi_default -v \"$PWD\":/var/www/html -w /var/www/html -u \"$(id -u):$(id -g)\" -e HOME=/tmp binnitaxi-app php artisan test && npm test"
   e2e: "npm run e2e"
 
