@@ -73,3 +73,46 @@ test('#9 CA-5, CA-10, CA-11: en el celular el menú lleva a Municipios y se cier
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Municipios');
     await expect(boton).toHaveAttribute('aria-expanded', 'false');
 });
+
+// Los municipios de ejemplo (database/seeders), en el orden en que deben verse.
+const MUNICIPIOS_DE_EJEMPLO = [
+    'Juchitán de Zaragoza',
+    'Matías Romero Avendaño',
+    'Oaxaca de Juárez',
+    'Salina Cruz',
+    'Santo Domingo Tehuantepec',
+];
+
+test('#13 CA-14, CA-16: Municipios muestra los cinco de ejemplo en orden, sin errores', async ({ page }) => {
+    const errores = vigilarErrores(page);
+    await page.goto('/municipios');
+
+    const tabla = page.getByRole('table');
+    await expect(tabla.getByRole('columnheader')).toHaveText(['Municipio', 'Estado', 'Activo']);
+
+    const filas = tabla.locator('tbody').getByRole('row');
+    await expect(filas).toHaveCount(5);
+    for (const [i, nombre] of MUNICIPIOS_DE_EJEMPLO.entries()) {
+        await expect(filas.nth(i).getByRole('cell')).toHaveText([nombre, 'Oaxaca', 'Sí']);
+    }
+    expect(errores).toEqual([]);
+});
+
+test('#13 CA-15: en el celular la tabla de municipios cabe a lo ancho', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'solo celular');
+    await page.goto('/municipios');
+
+    const tabla = page.getByRole('table');
+    await expect(tabla.locator('tbody').getByRole('row')).toHaveCount(5);
+
+    const caja = await tabla.boundingBox();
+    const anchoVentana = page.viewportSize().width;
+    expect(caja.x).toBeGreaterThanOrEqual(0);
+    expect(caja.x + caja.width).toBeLessThanOrEqual(anchoVentana);
+
+    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+});
