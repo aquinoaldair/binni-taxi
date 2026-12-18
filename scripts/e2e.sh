@@ -29,12 +29,16 @@ TAPAR_HOT=""
 
 trap 'docker rm -f "$NOMBRE" >/dev/null 2>&1 || true' EXIT INT TERM
 
+# El servidor integrado de PHP se arranca directo y no con `php artisan serve`: serve le quita
+# a la app las variables del contenedor (como DB_DATABASE) y la app tomaría la base del .env,
+# que es la de desarrollo. Así la app usa de verdad binnitaxi_e2e.
+
 # shellcheck disable=SC2086
 docker run -d --name "$NOMBRE" --network "$RED" \
     -v "$PWD":/var/www/html -w /var/www/html $TAPAR_HOT \
     -u "$(id -u):$(id -g)" -e HOME=/tmp \
     -e APP_ENV=testing -e DB_DATABASE=binnitaxi_e2e -e PHP_CLI_SERVER_WORKERS=4 \
-    binnitaxi-app php artisan serve --host=0.0.0.0 --port=8000 >/dev/null
+    binnitaxi-app sh -c 'cd public && exec php -S 0.0.0.0:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php' >/dev/null
 
 # Base limpia en cada corrida (cuando el proyecto ya tenga migraciones y datos de prueba).
 if [ -d database/migrations ]; then
